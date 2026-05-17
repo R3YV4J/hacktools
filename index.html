@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HackTools Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+:root{--bg:#0d0d0f;--surface:#111114;--surface2:#18181c;--border:#222228;--border2:#2a2a32;--text:#f0f0f2;--muted:#6b6b7a;--muted2:#44444f;--accent:#e8ff47;--accent-dim:#e8ff4718;--sidebar:224px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;}
+aside{width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.sidebar-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:26px;height:26px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.logo-text{font-size:.82rem;font-weight:700;letter-spacing:.3px;}
+.logo-text span{color:var(--muted);font-weight:400;}
+.sidebar-search-btn{margin:10px 12px 6px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--muted);font-size:.75rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:border-color .15s;font-family:inherit;width:calc(100% - 24px);}
+.sidebar-search-btn:hover{border-color:var(--border2);color:var(--text);}
+.sidebar-search-btn .kbd{margin-left:auto;background:var(--border);border-radius:3px;padding:1px 5px;font-size:.65rem;color:var(--muted2);}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:4px 10px 8px;}
+.sidebar-scroll::-webkit-scrollbar{width:3px;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.section-label{font-size:.62rem;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1.2px;padding:8px 6px 4px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:6px;cursor:pointer;transition:background .1s;font-size:.78rem;color:var(--muted);margin:1px 0;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);}
+.ni-icon{font-size:.85rem;width:16px;text-align:center;flex-shrink:0;}
+.ni-label{flex:1;font-weight:500;}
+.ni-count{font-size:.62rem;color:var(--muted2);background:var(--surface2);padding:1px 5px;border-radius:999px;border:1px solid var(--border);}
+.nav-item.active .ni-count{background:var(--accent-dim);border-color:transparent;color:var(--accent);}
+.sidebar-bottom{padding:10px 12px;border-top:1px solid var(--border);}
+.total-badge{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.6;}
+.total-badge strong{color:var(--text);}
+main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0;}
+.topbar{height:50px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;}
+.topbar-title{font-size:.85rem;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-title span{color:var(--muted);font-weight:400;font-size:.75rem;margin-left:6px;}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sort-select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:.72rem;font-family:inherit;outline:none;cursor:pointer;}
+.fav-toggle{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--muted);font-size:.72rem;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit;}
+.fav-toggle:hover{border-color:var(--border2);color:var(--text);}
+.fav-toggle.active{background:var(--accent-dim);border-color:transparent;color:var(--accent);}
+/* LANG SWITCHER */
+.lang-switcher{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.lang-btn{background:none;border:none;padding:4px 9px;font-size:.7rem;font-family:inherit;cursor:pointer;color:var(--muted);transition:all .15s;font-weight:500;}
+.lang-btn:hover{color:var(--text);}
+.lang-btn.active{background:var(--accent);color:#000;font-weight:600;}
+.lang-divider{width:1px;background:var(--border);height:18px;}
+.filter-bar{flex-shrink:0;padding:8px 20px;border-bottom:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.filter-label{font-size:.68rem;color:var(--muted2);margin-right:2px;}
+.fbtn{background:none;border:1px solid var(--border);color:var(--muted);padding:2px 9px;border-radius:4px;font-size:.7rem;cursor:pointer;transition:all .12s;font-family:inherit;}
+.fbtn:hover{border-color:var(--border2);color:var(--text);}
+.fbtn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.content{flex:1;overflow-y:auto;padding:18px 20px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.home-header{margin-bottom:16px;}
+.home-header h2{font-size:1rem;font-weight:600;margin-bottom:3px;}
+.home-header p{font-size:.75rem;color:var(--muted);}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;}
+.cat-tile{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
+.cat-tile::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--cc,var(--muted2));opacity:.4;transition:opacity .15s;}
+.cat-tile:hover{border-color:var(--border2);background:var(--surface2);}
+.cat-tile:hover::after{opacity:1;}
+.ct-icon{font-size:1.3rem;margin-bottom:8px;}
+.ct-name{font-size:.82rem;font-weight:600;margin-bottom:2px;}
+.ct-desc{font-size:.7rem;color:var(--muted);line-height:1.4;margin-bottom:10px;}
+.ct-foot{display:flex;align-items:center;justify-content:space-between;}
+.ct-count{font-size:.65rem;color:var(--muted2);}
+.ct-arrow{font-size:.75rem;color:var(--muted2);transition:color .15s;}
+.cat-tile:hover .ct-arrow{color:var(--accent);}
+.grid-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.grid-header h3{font-size:.88rem;font-weight:600;}
+.gh-count{font-size:.72rem;color:var(--muted);}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:8px;}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px;position:relative;transition:border-color .12s;}
+.tc:hover{border-color:var(--border2);}
+.tc-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:7px;}
+.tc-favicon{width:20px;height:20px;border-radius:4px;flex-shrink:0;margin-top:1px;object-fit:contain;background:var(--surface2);}
+.tc-meta{flex:1;min-width:0;}
+.tc-name{font-size:.83rem;font-weight:600;line-height:1.2;}
+.tc-links{display:flex;gap:8px;margin-top:3px;}
+.tc-link{font-size:.68rem;color:var(--muted2);text-decoration:none;transition:color .12s;}
+.tc-link.web:hover{color:var(--accent);}
+.tc-link.gh:hover{color:#c084fc;}
+.tc-fav{position:absolute;top:11px;right:11px;background:none;border:none;cursor:pointer;font-size:.8rem;opacity:.2;transition:opacity .15s;line-height:1;color:var(--text);font-family:inherit;}
+.tc-fav:hover{opacity:.6;}
+.tc-fav.on{opacity:1;color:var(--accent);}
+.tc-desc{font-size:.73rem;color:var(--muted);line-height:1.55;margin-bottom:9px;}
+.tc-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.tag{font-size:.6rem;padding:2px 6px;border-radius:3px;font-weight:500;}
+.tag-basico,.tag-basic{background:#0f2918;color:#4ade80;border:1px solid #4ade8020;}
+.tag-medio,.tag-medium{background:#2a1f08;color:#fbbf24;border:1px solid #fbbf2420;}
+.tag-avanzado,.tag-advanced{background:#200e0e;color:#f87171;border:1px solid #f8717120;}
+.tag-web{background:#0e1e35;color:#60a5fa;border:1px solid #60a5fa20;}
+.tag-cli{background:#160e2d;color:#a78bfa;border:1px solid #a78bfa20;}
+.tag-gui{background:#0e1e16;color:#6ee7b7;border:1px solid #6ee7b720;}
+.tag-free{background:#0f2918;color:#4ade80;border:1px solid #4ade8020;}
+.tag-freemium{background:#2a1f08;color:#fde047;border:1px solid #fde04720;}
+.tag-pro{background:#1e0a2a;color:#d946ef;border:1px solid #d946ef20;}
+.tag-win{background:#0e1e35;color:#93c5fd;border:1px solid #93c5fd20;}
+.tag-lin{background:#0e1e16;color:#86efac;border:1px solid #86efac20;}
+.tag-mac{background:#1a1a1a;color:#d1d5db;border:1px solid #6b728020;}
+.tag-multi{background:#160e2d;color:#c084fc;border:1px solid #c084fc20;}
+.tag-webos{background:#0e1e35;color:#67e8f9;border:1px solid #67e8f920;}
+.tag-cat{background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-size:.6rem;padding:2px 6px;border-radius:3px;}
+.tc-install{display:flex;align-items:center;gap:6px;margin-top:7px;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:4px 8px;}
+.tc-cmd{font-size:.65rem;color:var(--muted);font-family:'Courier New',monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tc-copy{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:.62rem;white-space:nowrap;padding:0;transition:color .12s;font-family:inherit;}
+.tc-copy:hover{color:var(--text);}
+.tc-copy.ok{color:#4ade80;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .es-icon{font-size:1.8rem;margin-bottom:8px;}
+.empty-state p{font-size:.78rem;}
+.gs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:80px;}
+.gs-overlay.open{display:flex;}
+.gs-box{background:var(--surface);border:1px solid var(--border2);border-radius:10px;width:100%;max-width:560px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);}
+.gs-input-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.gs-input-row span{color:var(--muted);font-size:.9rem;}
+.gs-input-row input{flex:1;background:none;border:none;color:var(--text);font-size:.88rem;font-family:inherit;outline:none;}
+.gs-input-row input::placeholder{color:var(--muted2);}
+.gs-esc{background:var(--surface2);border:1px solid var(--border);color:var(--muted2);border-radius:4px;padding:2px 7px;font-size:.65rem;cursor:pointer;font-family:inherit;}
+.gs-results{max-height:380px;overflow-y:auto;}
+.gs-result{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border);}
+.gs-result:last-child{border-bottom:none;}
+.gs-result:hover{background:var(--surface2);}
+.gs-result img{width:16px;height:16px;border-radius:3px;flex-shrink:0;}
+.gs-result-name{font-size:.8rem;font-weight:500;flex:1;}
+.gs-result-cat{font-size:.68rem;color:var(--muted);}
+.gs-hint{padding:14px;font-size:.72rem;color:var(--muted2);text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="gs-overlay" id="gsOverlay" onclick="closeGS(event)">
+  <div class="gs-box">
+    <div class="gs-input-row">
+      <span>⌕</span>
+      <input id="gsInput" oninput="runGS()">
+      <button class="gs-esc" onclick="closeSearch()">ESC</button>
+    </div>
+    <div class="gs-results" id="gsResults"></div>
+  </div>
+</div>
+
+<aside>
+  <div class="sidebar-logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">HackTools<span>Hub</span></div>
+  </div>
+  <button class="sidebar-search-btn" onclick="openSearch()" id="searchBtn">
+    <span>⌕</span> <span id="searchLabel">Buscar...</span>
+    <span class="kbd">⌘K</span>
+  </button>
+  <div class="sidebar-scroll">
+    <div class="section-label" id="labelGeneral">General</div>
+    <div class="nav-item" id="nav-home" onclick="showHome()">
+      <span class="ni-icon">⊞</span><span class="ni-label" id="labelOverview">Overview</span>
+    </div>
+    <div class="nav-item" id="nav-favs" onclick="toggleFavView()">
+      <span class="ni-icon">★</span><span class="ni-label" id="labelFavs">Favoritos</span>
+      <span class="ni-count" id="favCount">0</span>
+    </div>
+    <div class="section-label" id="labelCategories" style="margin-top:6px;">Categorías</div>
+    <div id="sidebarCats"></div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="total-badge" id="totalBadge"></div>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Overview</div>
+    <div class="topbar-actions">
+      <select class="sort-select" id="sortSelect" onchange="filterTools()" style="display:none"></select>
+      <button class="fav-toggle" id="favToggleBtn" onclick="toggleFavView()">★ <span id="favBtnLabel">Favoritos</span></button>
+      <div class="lang-switcher">
+        <button class="lang-btn active" id="btnES" onclick="setLang('es')">ES</button>
+        <div class="lang-divider"></div>
+        <button class="lang-btn" id="btnEN" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </div>
+  <div class="filter-bar" id="filterBar" style="display:none"></div>
+  <div class="content" id="mainContent"></div>
+</main>
+
+<script>
+const FAVS_KEY='hth_v8';
+let favs=JSON.parse(localStorage.getItem(FAVS_KEY)||'[]');
+let currentCat=null,activeFilter='all',favView=false,lang='es';
+const levelOrder={basico:0,medio:1,avanzado:2};
+const priceOrder={free:0,freemium:1,pro:2};
+
+// ── TRANSLATIONS ──────────────────────────────────────────────────────────────
+const i18n={
+  es:{
+    search:'Buscar...',searchPlaceholder:'Buscar herramienta...',searchHint:'Busca en todas las categorías',
+    general:'General',overview:'Overview',favorites:'Favoritos',categories:'Categorías',
+    tools:'herramientas',tool:'herramienta',saved:'guardada',savedP:'guardadas',
+    noResults:'Sin resultados con este filtro',noFavs:'Aún no tienes favoritos.\nPulsa la estrella en cualquier herramienta.',
+    allCategories:'Todas las categorías',filterLabel:'Filtro:',
+    sortDefault:'Por defecto',sortAZ:'A → Z',sortZA:'Z → A',sortLvlAsc:'Básico primero',sortLvlDesc:'Avanzado primero',sortPrice:'Free primero',
+    filterAll:'Todas',filterBasico:'Básico',filterMedio:'Medio',filterAvanzado:'Avanzado',
+    filterWeb:'Web',filterCli:'CLI',filterGui:'GUI',filterWin:'Windows',filterLin:'Linux',filterMulti:'Multi-OS',filterOnline:'Online',
+    tagBasico:'Básico',tagMedio:'Medio',tagAvanzado:'Avanzado',
+    tagFree:'Free',tagFreemium:'Freemium',tagPro:'Pro',
+    osWin:'Windows',osLin:'Linux',osMac:'macOS',osMulti:'Multi-OS',osWeb:'Web',
+    homeTitle:'Herramientas de ciberseguridad',homeSubtitle:'Selecciona una categoría para explorar las herramientas disponibles.',
+    web:'web',github:'github',copy:'copiar',copied:'✓',
+    categoriesCount:'categorías',toolsCount:'herramientas',
+    moreResults:'más resultados',favoritesTitle:'Favoritos',favoritesSubtitle:'Herramientas guardadas',
+  },
+  en:{
+    search:'Search...',searchPlaceholder:'Search tool...',searchHint:'Search across all categories',
+    general:'General',overview:'Overview',favorites:'Favorites',categories:'Categories',
+    tools:'tools',tool:'tool',saved:'saved',savedP:'saved',
+    noResults:'No results for this filter',noFavs:'No favorites yet.\nClick the star on any tool.',
+    allCategories:'All categories',filterLabel:'Filter:',
+    sortDefault:'Default order',sortAZ:'A → Z',sortZA:'Z → A',sortLvlAsc:'Beginner first',sortLvlDesc:'Advanced first',sortPrice:'Free first',
+    filterAll:'All',filterBasico:'Beginner',filterMedio:'Intermediate',filterAvanzado:'Advanced',
+    filterWeb:'Web',filterCli:'CLI',filterGui:'GUI',filterWin:'Windows',filterLin:'Linux',filterMulti:'Multi-OS',filterOnline:'Online',
+    tagBasico:'Beginner',tagMedio:'Intermediate',tagAvanzado:'Advanced',
+    tagFree:'Free',tagFreemium:'Freemium',tagPro:'Pro',
+    osWin:'Windows',osLin:'Linux',osMac:'macOS',osMulti:'Multi-OS',osWeb:'Web',
+    homeTitle:'Cybersecurity tools',homeSubtitle:'Select a category to explore available tools.',
+    web:'web',github:'github',copy:'copy',copied:'✓',
+    categoriesCount:'categories',toolsCount:'tools',
+    moreResults:'more results',favoritesTitle:'Favorites',favoritesSubtitle:'Saved tools',
+  }
+};
+const t=()=>i18n[lang];
+
+// ── CATEGORIES DATA ───────────────────────────────────────────────────────────
+const cats=[
+  {id:'redteam',icon:'🔴',
+   name:{es:'Red Team',en:'Red Team'},
+   desc:{es:'C2, movimiento lateral, ataques AD, tunneling y post-explotación.',en:'C2, lateral movement, AD attacks, tunneling and post-exploitation.'},
+   color:'#ef4444',tools:[
+    {name:'Metasploit',url:'https://www.metasploit.com',gh:'https://github.com/rapid7/metasploit-framework',
+     desc:{es:'Framework de explotación esencial. Exploits, payloads, handlers y módulos post en un solo lugar.',en:'Essential exploitation framework. Exploits, payloads, handlers and post modules all in one place.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install metasploit-framework'},
+    {name:'Sliver',url:'https://github.com/BishopFox/sliver',gh:'https://github.com/BishopFox/sliver',
+     desc:{es:'C2 moderno open-source. Genera implantes en Go, gestiona sesiones HTTP/S, DNS y mTLS.',en:'Modern open-source C2 framework. Generates Go implants, manages HTTP/S, DNS and mTLS sessions.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'curl https://sliver.sh/install|sudo bash'},
+    {name:'Havoc',url:'https://github.com/HavocFramework/Havoc',gh:'https://github.com/HavocFramework/Havoc',
+     desc:{es:'C2 con soporte para Beacon Object Files y evasión de EDR. Interfaz gráfica incluida.',en:'C2 with Beacon Object Files support and EDR evasion capabilities. GUI included.'},
+     level:'avanzado',type:'gui',price:'free',os:'lin',install:null},
+    {name:'BloodHound',url:'https://github.com/BloodHoundAD/BloodHound',gh:'https://github.com/BloodHoundAD/BloodHound',
+     desc:{es:'Visualiza rutas de ataque en Active Directory. Indispensable para planificar escalada de privilegios.',en:'Visualizes attack paths in Active Directory. Essential for planning privilege escalation.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:'apt install bloodhound'},
+    {name:'SharpHound',url:'https://github.com/BloodHoundAD/SharpHound',gh:'https://github.com/BloodHoundAD/SharpHound',
+     desc:{es:'Colector de datos para BloodHound. Se ejecuta en el objetivo y recopila relaciones AD.',en:'Data collector for BloodHound. Runs on the target and gathers AD relationships for analysis.'},
+     level:'medio',type:'cli',price:'free',os:'win',install:null},
+    {name:'Impacket',url:'https://github.com/fortra/impacket',gh:'https://github.com/fortra/impacket',
+     desc:{es:'Scripts Python para atacar protocolos Windows: psexec, secretsdump, GetTGT, smbclient...',en:'Python scripts to attack Windows protocols: psexec, secretsdump, GetTGT, smbclient...'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install impacket'},
+    {name:'NetExec',url:'https://github.com/Pennyw0rth/NetExec',gh:'https://github.com/Pennyw0rth/NetExec',
+     desc:{es:'Sucesor activo de CrackMapExec. Enumeración y explotación en AD: SMB, LDAP, WinRM, MSSQL.',en:'Active successor to CrackMapExec. AD enumeration and exploitation: SMB, LDAP, WinRM, MSSQL.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'pip install netexec'},
+    {name:'Mimikatz',url:'https://github.com/gentilkiwi/mimikatz',gh:'https://github.com/gentilkiwi/mimikatz',
+     desc:{es:'Extrae credenciales en memoria, hashes NTLM y tickets Kerberos de sistemas Windows comprometidos.',en:'Extracts in-memory credentials, NTLM hashes and Kerberos tickets from compromised Windows systems.'},
+     level:'avanzado',type:'cli',price:'free',os:'win',install:null},
+    {name:'Rubeus',url:'https://github.com/GhostPack/Rubeus',gh:'https://github.com/GhostPack/Rubeus',
+     desc:{es:'Ataques Kerberos desde Windows: Kerberoasting, AS-REP Roasting, Pass-the-Ticket, overpass-the-hash.',en:'Kerberos attacks from Windows: Kerberoasting, AS-REP Roasting, Pass-the-Ticket, overpass-the-hash.'},
+     level:'avanzado',type:'cli',price:'free',os:'win',install:null},
+    {name:'Certipy',url:'https://github.com/ly4k/Certipy',gh:'https://github.com/ly4k/Certipy',
+     desc:{es:'Enumeración y explotación de ADCS (Active Directory Certificate Services). ESC1–ESC8 y más.',en:'Enumeration and exploitation of ADCS (Active Directory Certificate Services). ESC1–ESC8 and more.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:'pip install certipy-ad'},
+    {name:'Kerbrute',url:'https://github.com/ropnop/kerbrute',gh:'https://github.com/ropnop/kerbrute',
+     desc:{es:'Enumera usuarios válidos en Kerberos y hace password spraying sin generar eventos de login fallido.',en:'Enumerates valid Kerberos users and performs password spraying without triggering failed login events.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/ropnop/kerbrute@latest'},
+    {name:'Responder',url:'https://github.com/lgandx/Responder',gh:'https://github.com/lgandx/Responder',
+     desc:{es:'Envenena LLMNR/NBT-NS/mDNS para capturar hashes NetNTLM en la red local sin interacción.',en:'Poisons LLMNR/NBT-NS/mDNS to capture NetNTLM hashes on the local network without user interaction.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'apt install responder'},
+    {name:'Ligolo-ng',url:'https://github.com/nicocha30/ligolo-ng',gh:'https://github.com/nicocha30/ligolo-ng',
+     desc:{es:'Pivoting inverso sin privilegios. Crea un adaptador de red virtual hacia redes internas segmentadas.',en:'Reverse pivoting without privileges. Creates a virtual network adapter towards segmented internal networks.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/nicocha30/ligolo-ng/cmd/proxy@latest'},
+    {name:'Chisel',url:'https://github.com/jpillora/chisel',gh:'https://github.com/jpillora/chisel',
+     desc:{es:'Túnel TCP/UDP sobre HTTP. Port forwarding y pivoting a través de firewalls muy restrictivos.',en:'TCP/UDP tunnel over HTTP. Port forwarding and pivoting through highly restrictive firewalls.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/jpillora/chisel@latest'},
+    {name:'Evil-WinRM',url:'https://github.com/Hackplayers/evil-winrm',gh:'https://github.com/Hackplayers/evil-winrm',
+     desc:{es:'Shell WinRM para post-explotación Windows. Carga scripts PS en memoria, sube ficheros y evade AV.',en:'WinRM shell for Windows post-exploitation. Loads PS scripts in memory, uploads files and evades AV.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'gem install evil-winrm'},
+  ]},
+  {id:'blueteam',icon:'🔵',
+   name:{es:'Blue Team',en:'Blue Team'},
+   desc:{es:'Análisis de logs, artefactos, IOCs, sandboxes y triage de malware.',en:'Log analysis, artifacts, IOCs, sandboxes and malware triage. Tools a SOC analyst actually opens.'},
+   color:'#3b82f6',tools:[
+    {name:'CyberChef',url:'https://gchq.github.io/CyberChef',gh:'https://github.com/gchq/CyberChef',
+     desc:{es:'Decodifica, transforma y analiza datos: base64, hex, XOR, regex, compresión... Todo en el navegador.',en:'Decode, transform and analyze data: base64, hex, XOR, regex, compression... All in the browser.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'VirusTotal',url:'https://www.virustotal.com',
+     desc:{es:'Envía hashes, ficheros o URLs y obtén veredicto de +70 motores AV. El primer paso de cualquier analista.',en:'Submit hashes, files or URLs and get a verdict from 70+ AV engines. Every analyst\'s first step.'},
+     level:'basico',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'AbuseIPDB',url:'https://www.abuseipdb.com',
+     desc:{es:'Consulta la reputación de IPs al revisar logs de red o alertas de firewall. Rápido y con API.',en:'Check IP reputation when reviewing network logs or firewall alerts. Fast and with an API.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'any.run',url:'https://any.run',
+     desc:{es:'Sandbox interactivo online. Ejecuta un fichero o URL sospechosa y observa el comportamiento en tiempo real.',en:'Interactive online sandbox. Execute a suspicious file or URL and observe its behavior in real time.'},
+     level:'basico',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'Hybrid Analysis',url:'https://www.hybrid-analysis.com',
+     desc:{es:'Sandbox gratuito de CrowdStrike. Analiza malware con múltiples entornos y correlaciona con threat intel.',en:'CrowdStrike\'s free sandbox. Analyzes malware across multiple environments and correlates with threat intel.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'URLScan.io',url:'https://urlscan.io',
+     desc:{es:'Analiza URLs sospechosas sin visitarlas: screenshot, DNS, IPs contactadas y recursos cargados.',en:'Analyze suspicious URLs without visiting them: screenshot, DNS, contacted IPs and loaded resources.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'MalwareBazaar',url:'https://bazaar.abuse.ch',
+     desc:{es:'Repositorio de muestras de malware. Busca por hash o familia y descarga muestras para análisis.',en:'Malware sample repository. Search by hash or family and download samples for analysis.'},
+     level:'medio',type:'web',price:'free',os:'webos',install:null},
+    {name:'Triage',url:'https://tria.ge',
+     desc:{es:'Sandbox avanzado con análisis de comportamiento, extracción de configuración y soporte de familias.',en:'Advanced sandbox with behavioral analysis, config extraction and malware family support.'},
+     level:'medio',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'Chainsaw',url:'https://github.com/WithSecureLabs/chainsaw',gh:'https://github.com/WithSecureLabs/chainsaw',
+     desc:{es:'Hunting en logs de eventos Windows (.evtx) con reglas Sigma. Ideal para triage inicial rápido.',en:'Threat hunting in Windows event logs (.evtx) using Sigma rules. Ideal for fast initial triage.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'cargo install chainsaw'},
+    {name:'Hayabusa',url:'https://github.com/Yamato-Security/hayabusa',gh:'https://github.com/Yamato-Security/hayabusa',
+     desc:{es:'Genera timelines forenses desde logs Windows y detecta amenazas con reglas Sigma integradas.',en:'Generates forensic timelines from Windows logs and detects threats using built-in Sigma rules.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:null},
+    {name:'DeepBlueCLI',url:'https://github.com/sans-dfir/DeepBlueCLI',gh:'https://github.com/sans-dfir/DeepBlueCLI',
+     desc:{es:'Script PowerShell de SANS para analizar logs de eventos Windows y detectar actividad sospechosa.',en:'SANS PowerShell script to analyze Windows event logs and detect known suspicious activity.'},
+     level:'basico',type:'cli',price:'free',os:'win',install:null},
+    {name:'Loki',url:'https://github.com/Neo23x0/Loki',gh:'https://github.com/Neo23x0/Loki',
+     desc:{es:'Escáner de IOCs: recorre un sistema buscando coincidencias con reglas YARA, hashes y rutas conocidas.',en:'IOC scanner: walks a system looking for YARA rule matches, known hashes and malicious paths.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install loki-scanner'},
+    {name:'YARA',url:'https://virustotal.github.io/yara',gh:'https://github.com/VirusTotal/yara',
+     desc:{es:'Lanza reglas sobre ficheros o procesos para identificar malware o patrones específicos.',en:'Run rules against files or processes to identify malware or specific patterns.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install yara'},
+    {name:'Detect-It-Easy',url:'https://github.com/horsicq/Detect-It-Easy',gh:'https://github.com/horsicq/Detect-It-Easy',
+     desc:{es:'Identifica el compilador, packer o protector de un ejecutable. Primer paso antes del análisis estático.',en:'Identifies the compiler, packer or protector of an executable. First step before static analysis.'},
+     level:'basico',type:'gui',price:'free',os:'multi',install:null},
+    {name:'pe-studio',url:'https://www.winitor.com/download',
+     desc:{es:'Análisis estático rápido de ejecutables PE: imports, strings, entropy, secciones y anomalías.',en:'Quick static analysis of PE executables: imports, strings, entropy, sections and anomalies.'},
+     level:'basico',type:'gui',price:'free',os:'win',install:null},
+    {name:'Sysinternals Suite',url:'https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite',
+     desc:{es:'Process Explorer, Autoruns, ProcMon, TCPView... Análisis profundo de procesos y persistencia en Windows.',en:'Process Explorer, Autoruns, ProcMon, TCPView... Deep analysis of processes and persistence on Windows.'},
+     level:'medio',type:'gui',price:'free',os:'win',install:null},
+    {name:'hollows_hunter',url:'https://github.com/hasherezade/hollows_hunter',gh:'https://github.com/hasherezade/hollows_hunter',
+     desc:{es:'Detecta process hollowing e inyección de código en procesos activos de Windows.',en:'Detects process hollowing and code injection in active Windows processes.'},
+     level:'avanzado',type:'cli',price:'free',os:'win',install:null},
+    {name:'Oletools',url:'https://github.com/decalage2/oletools',gh:'https://github.com/decalage2/oletools',
+     desc:{es:'Analiza documentos Office maliciosos: macros VBA, shellcode embebido. Esencial en análisis de phishing.',en:'Analyzes malicious Office documents: VBA macros, embedded shellcode. Essential for phishing analysis.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install oletools'},
+    {name:'FLOSS',url:'https://github.com/mandiant/flare-floss',gh:'https://github.com/mandiant/flare-floss',
+     desc:{es:'Extrae strings ofuscadas y codificadas de ejecutables maliciosos que strings normales no detectaría.',en:'Extracts obfuscated and encoded strings from malicious executables that normal strings would miss.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install flare-floss'},
+    {name:'Unfurl',url:'https://github.com/obsidianforensics/unfurl',gh:'https://github.com/obsidianforensics/unfurl',
+     desc:{es:'Decodifica y explica URLs complejas: parámetros, timestamps, hashes, base64... Muy útil en forense web.',en:'Decodes and explains complex URLs: parameters, timestamps, hashes, base64... Very useful in web forensics.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:'pip install unfurl'},
+    {name:'ExifTool',url:'https://exiftool.org',gh:'https://github.com/exiftool/exiftool',
+     desc:{es:'Extrae metadatos de ficheros: documentos, imágenes, PDFs. Útil para análisis forense y OSINT.',en:'Extracts metadata from files: documents, images, PDFs. Useful for forensic analysis and OSINT.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install exiftool'},
+  ]},
+  {id:'osint',icon:'🔍',
+   name:{es:'OSINT',en:'OSINT'},
+   desc:{es:'Reconocimiento pasivo, búsqueda de información pública e inteligencia sobre objetivos.',en:'Passive reconnaissance, public information gathering and target intelligence.'},
+   color:'#a855f7',tools:[
+    {name:'Maltego',url:'https://www.maltego.com',
+     desc:{es:'Mapa visual de relaciones entre dominios, IPs, personas y organizaciones. Estándar en investigación OSINT.',en:'Visual map of relationships between domains, IPs, people and organizations. OSINT investigation standard.'},
+     level:'medio',type:'gui',price:'freemium',os:'multi',install:null},
+    {name:'Shodan',url:'https://www.shodan.io',
+     desc:{es:'Busca servicios expuestos en Internet: banners, versiones, certificados y puertos. Clave en reconocimiento.',en:'Search internet-exposed services: banners, versions, certificates and ports. Key in reconnaissance.'},
+     level:'medio',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'Censys',url:'https://search.censys.io',
+     desc:{es:'Escaneo continuo de Internet. Mejor cobertura que Shodan en certificados TLS e IPv6.',en:'Continuous internet scanning. Better TLS certificate and IPv6 coverage than Shodan.'},
+     level:'medio',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'theHarvester',url:'https://github.com/laramies/theHarvester',gh:'https://github.com/laramies/theHarvester',
+     desc:{es:'Recopila emails, subdominios e IPs desde Google, Bing, LinkedIn, Shodan y más con un comando.',en:'Collects emails, subdomains and IPs from Google, Bing, LinkedIn, Shodan and more with one command.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install theHarvester'},
+    {name:'Amass',url:'https://github.com/owasp-amass/amass',gh:'https://github.com/owasp-amass/amass',
+     desc:{es:'Enumeración exhaustiva de subdominios y superficie de ataque externa. El más completo para asset discovery.',en:'Exhaustive subdomain enumeration and external attack surface mapping. Most complete for asset discovery.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/owasp-amass/amass/v4/...@master'},
+    {name:'Subfinder',url:'https://github.com/projectdiscovery/subfinder',gh:'https://github.com/projectdiscovery/subfinder',
+     desc:{es:'Enumeración pasiva de subdominios usando fuentes públicas: crt.sh, VirusTotal, Shodan, Censys y más.',en:'Passive subdomain enumeration using public sources: crt.sh, VirusTotal, Shodan, Censys and more.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest'},
+    {name:'Sherlock',url:'https://github.com/sherlock-project/sherlock',gh:'https://github.com/sherlock-project/sherlock',
+     desc:{es:'Localiza un username en +300 plataformas en segundos. Muy útil en investigación de personas.',en:'Locates a username across 300+ platforms in seconds. Very useful for person investigations.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install sherlock-project'},
+    {name:'Maigret',url:'https://github.com/soxoj/maigret',gh:'https://github.com/soxoj/maigret',
+     desc:{es:'Búsqueda de usernames más potente que Sherlock. Recopila más datos del perfil en cada plataforma.',en:'More powerful username search than Sherlock. Collects more profile data from each platform.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install maigret'},
+    {name:'Holehe',url:'https://github.com/megadose/holehe',gh:'https://github.com/megadose/holehe',
+     desc:{es:'Comprueba si un email está registrado en +120 servicios sin alertar al objetivo.',en:'Checks if an email is registered on 120+ services without alerting the target.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install holehe'},
+    {name:'SpiderFoot',url:'https://www.spiderfoot.net',gh:'https://github.com/smicallef/spiderfoot',
+     desc:{es:'Reconocimiento OSINT automatizado sobre dominio, IP, email o nombre. +200 módulos con interfaz web.',en:'Automated OSINT reconnaissance on domain, IP, email or name. 200+ modules with web interface.'},
+     level:'medio',type:'web',price:'freemium',os:'multi',install:'pip install spiderfoot'},
+    {name:'Recon-ng',url:'https://github.com/lanmaster53/recon-ng',gh:'https://github.com/lanmaster53/recon-ng',
+     desc:{es:'Framework modular de reconocimiento. Módulos para DNS, contactos, geolocalización y brechas.',en:'Modular reconnaissance framework. Modules for DNS, contacts, geolocation and data breaches.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install recon-ng'},
+    {name:'GHunt',url:'https://github.com/mxrch/GHunt',gh:'https://github.com/mxrch/GHunt',
+     desc:{es:'Extrae información de cuentas Google: nombre, foto, Maps, Calendar y servicios activos vinculados.',en:'Extracts info from Google accounts: name, photo, Maps, Calendar and linked active services.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install ghunt'},
+    {name:'WhatsMyName',url:'https://github.com/WebBreacher/WhatsMyName',gh:'https://github.com/WebBreacher/WhatsMyName',
+     desc:{es:'Base de datos de usernames para detectar presencia en plataformas. Complementa y actualiza Sherlock.',en:'Username database to detect presence across platforms. Complements and updates Sherlock.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:null},
+    {name:'Hunter.io',url:'https://hunter.io',
+     desc:{es:'Encuentra y verifica emails corporativos de un dominio. Muy usado en reconocimiento previo.',en:'Find and verify corporate emails for a domain. Widely used in pre-attack reconnaissance.'},
+     level:'basico',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'IntelX',url:'https://intelx.io',
+     desc:{es:'Busca en darkweb, paste sites y fugas de datos históricas. Encuentra credenciales y documentos filtrados.',en:'Search darkweb, paste sites and historical data leaks. Find leaked credentials and documents.'},
+     level:'avanzado',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'BBOT',url:'https://github.com/blacklanternsecurity/bbot',gh:'https://github.com/blacklanternsecurity/bbot',
+     desc:{es:'Reconocimiento automatizado moderno tipo "OSINT pipeline". Subdominios, emails, puertos y vulns.',en:'Modern automated reconnaissance as an "OSINT pipeline". Subdomains, emails, ports and vulns.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install bbot'},
+  ]},
+  {id:'pentest',icon:'🛡️',
+   name:{es:'Pentesting Web',en:'Web Pentesting'},
+   desc:{es:'Proxy, fuzzing, explotación de vulnerabilidades web y reconocimiento de aplicaciones.',en:'Proxy, fuzzing, web vulnerability exploitation and application reconnaissance.'},
+   color:'#f97316',tools:[
+    {name:'Burp Suite',url:'https://portswigger.net/burp',
+     desc:{es:'Proxy HTTP esencial. Intercepta y modifica peticiones, Repeater, Intruder y Scanner. La referencia.',en:'Essential HTTP proxy. Intercepts and modifies requests, Repeater, Intruder and Scanner. The reference.'},
+     level:'medio',type:'gui',price:'freemium',os:'multi',install:null},
+    {name:'Caido',url:'https://caido.io',
+     desc:{es:'Alternativa moderna a Burp: proxy HTTP nativo, rápido, con interfaz limpia y flujos colaborativos.',en:'Modern Burp alternative: native HTTP proxy, fast, clean UI and collaborative workflows.'},
+     level:'medio',type:'gui',price:'freemium',os:'multi',install:null},
+    {name:'ffuf',url:'https://github.com/ffuf/ffuf',gh:'https://github.com/ffuf/ffuf',
+     desc:{es:'Fuzzer web ultrarrápido. Descubre directorios, parámetros, vhosts y endpoints con wordlists.',en:'Ultrafast web fuzzer. Discovers directories, parameters, vhosts and endpoints using wordlists.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/ffuf/ffuf/v2@latest'},
+    {name:'Feroxbuster',url:'https://github.com/epi052/feroxbuster',gh:'https://github.com/epi052/feroxbuster',
+     desc:{es:'Fuzzer de directorios recursivo y rápido escrito en Rust. Muy usado en pentesting web moderno.',en:'Fast recursive directory fuzzer written in Rust. Widely used in modern web pentesting.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install feroxbuster'},
+    {name:'Gobuster',url:'https://github.com/OJ/gobuster',gh:'https://github.com/OJ/gobuster',
+     desc:{es:'Fuerza bruta de directorios, DNS y vhosts. Rápido y simple, escrito en Go.',en:'Directory, DNS and vhost brute-forcing. Fast and simple, written in Go.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install gobuster'},
+    {name:'SQLMap',url:'https://sqlmap.org',gh:'https://github.com/sqlmapproject/sqlmap',
+     desc:{es:'Detecta y explota inyecciones SQL automáticamente. Soporta todos los tipos y múltiples BBDD.',en:'Automatically detects and exploits SQL injections. Supports all types and multiple databases.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install sqlmap'},
+    {name:'Nikto',url:'https://github.com/sullo/nikto',gh:'https://github.com/sullo/nikto',
+     desc:{es:'Escanea servidores web buscando misconfigs, versiones antiguas y ficheros sensibles expuestos.',en:'Scans web servers for misconfigs, outdated versions and exposed sensitive files.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install nikto'},
+    {name:'Dalfox',url:'https://github.com/hahwul/dalfox',gh:'https://github.com/hahwul/dalfox',
+     desc:{es:'Escáner de XSS especializado. Analiza parámetros, headers y formularios con alta precisión.',en:'Specialized XSS scanner. Analyzes parameters, headers and forms with high accuracy.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/hahwul/dalfox/v2@latest'},
+    {name:'httpx',url:'https://github.com/projectdiscovery/httpx',gh:'https://github.com/projectdiscovery/httpx',
+     desc:{es:'Sondea listas de hosts: status, título, tecnología, redirecciones, TLS. Esencial en recon masivo.',en:'Probes host lists: status, title, technology, redirects, TLS. Essential for mass recon.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'go install github.com/projectdiscovery/httpx/cmd/httpx@latest'},
+    {name:'WPScan',url:'https://wpscan.com',gh:'https://github.com/wpscanteam/wpscan',
+     desc:{es:'Escáner específico para WordPress. Enumera plugins, temas y usuarios con CVEs conocidos.',en:'WordPress-specific scanner. Enumerates plugins, themes and users with known CVEs.'},
+     level:'basico',type:'cli',price:'freemium',os:'multi',install:'gem install wpscan'},
+    {name:'gau',url:'https://github.com/lc/gau',gh:'https://github.com/lc/gau',
+     desc:{es:'Obtiene URLs históricas de un dominio desde Wayback Machine, OTX, URLScan y Common Crawl.',en:'Fetches historical URLs for a domain from Wayback Machine, OTX, URLScan and Common Crawl.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'go install github.com/lc/gau/v2/cmd/gau@latest'},
+    {name:'Nuclei',url:'https://github.com/projectdiscovery/nuclei',gh:'https://github.com/projectdiscovery/nuclei',
+     desc:{es:'Lanza miles de templates de vulnerabilidades contra un objetivo. Muy usado en bug bounty y recon.',en:'Fires thousands of vulnerability templates against a target. Widely used in bug bounty and recon.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest'},
+    {name:'Katana',url:'https://github.com/projectdiscovery/katana',gh:'https://github.com/projectdiscovery/katana',
+     desc:{es:'Crawler web moderno con modo headless. Mapea endpoints, formularios y parámetros de una aplicación.',en:'Modern web crawler with headless mode. Maps endpoints, forms and parameters of an application.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/projectdiscovery/katana/cmd/katana@latest'},
+  ]},
+  {id:'forense',icon:'🔬',
+   name:{es:'Forense Digital',en:'Digital Forensics'},
+   desc:{es:'Adquisición de evidencias, análisis de memoria, disco, artefactos Windows y timelines DFIR.',en:'Evidence acquisition, memory and disk analysis, Windows artifacts and DFIR timelines.'},
+   color:'#22c55e',tools:[
+    {name:'Volatility 3',url:'https://volatilityfoundation.org',gh:'https://github.com/volatilityfoundation/volatility3',
+     desc:{es:'Analiza volcados de RAM: procesos, conexiones, DLLs inyectadas, hives de registro y malware en memoria.',en:'Analyzes RAM dumps: processes, connections, injected DLLs, registry hives and in-memory malware.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install volatility3'},
+    {name:'Autopsy',url:'https://www.autopsy.com',
+     desc:{es:'Plataforma forense con GUI para análisis de imágenes de disco. Recupera ficheros, historial y artefactos.',en:'GUI forensic platform for disk image analysis. Recovers files, browser history and artifacts.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:null},
+    {name:'Eric Zimmerman Tools',url:'https://ericzimmerman.github.io',
+     desc:{es:'Suite de +20 herramientas para Windows: MFT, prefetch, registros, shellbags, LNK, AmCache...',en:'Suite of 20+ Windows forensic tools: MFT, prefetch, registry, shellbags, LNK, AmCache...'},
+     level:'medio',type:'cli',price:'free',os:'win',install:null},
+    {name:'Wireshark',url:'https://www.wireshark.org',
+     desc:{es:'Abre un PCAP o captura en vivo. Filtra, sigue streams y disecciona protocolos. Clave en DFIR.',en:'Open a PCAP or capture live traffic. Filter, follow streams and dissect protocols. Key in DFIR.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:'apt install wireshark'},
+    {name:'FTK Imager',url:'https://www.exterro.com/ftk-imager',
+     desc:{es:'Crea imágenes forenses de discos y memorias sin modificar la evidencia original. Estándar.',en:'Creates forensic images of disks and memory without modifying the original evidence. Industry standard.'},
+     level:'basico',type:'gui',price:'free',os:'win',install:null},
+    {name:'KAPE',url:'https://www.kroll.com/en/services/cyber-risk/incident-response-litigation-support/kroll-artifact-parser-extractor-kape',
+     desc:{es:'Recopila artefactos forenses de Windows en segundos con targets predefinidos. Muy usado en IR.',en:'Collects Windows forensic artifacts in seconds using predefined targets. Widely used in IR.'},
+     level:'medio',type:'gui',price:'free',os:'win',install:null},
+    {name:'Plaso',url:'https://github.com/log2timeline/plaso',gh:'https://github.com/log2timeline/plaso',
+     desc:{es:'Extrae eventos de múltiples fuentes y genera un supertimeline forense. Esencial en casos complejos.',en:'Extracts events from multiple sources and generates a forensic supertimeline. Essential for complex cases.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install plaso'},
+    {name:'Hayabusa',url:'https://github.com/Yamato-Security/hayabusa',gh:'https://github.com/Yamato-Security/hayabusa',
+     desc:{es:'Genera timelines desde logs Windows y detecta actividad maliciosa con reglas Sigma. Muy rápido.',en:'Generates timelines from Windows logs and detects malicious activity using Sigma rules. Very fast.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:null},
+    {name:'Velociraptor',url:'https://www.velocidex.com',gh:'https://github.com/Velocidex/velociraptor',
+     desc:{es:'Recopila artefactos forenses a escala en endpoints. Lanza queries VQL sobre múltiples sistemas.',en:'Collects forensic artifacts at scale across endpoints. Runs VQL queries against multiple systems.'},
+     level:'avanzado',type:'gui',price:'free',os:'multi',install:null},
+    {name:'Arsenal Image Mounter',url:'https://arsenalrecon.com/products/arsenal-image-mounter',
+     desc:{es:'Monta imágenes forenses (E01, raw, VHD) en Windows para análisis sin modificar la evidencia.',en:'Mounts forensic images (E01, raw, VHD) in Windows for analysis without modifying the evidence.'},
+     level:'basico',type:'gui',price:'freemium',os:'win',install:null},
+    {name:'Magnet RAM Capture',url:'https://www.magnetforensics.com/resources/magnet-ram-capture',
+     desc:{es:'Captura la memoria RAM de sistemas Windows en caliente de forma forense. Gratuito y muy ligero.',en:'Captures live RAM from Windows systems in a forensically sound manner. Free and very lightweight.'},
+     level:'basico',type:'gui',price:'free',os:'win',install:null},
+    {name:'Capa',url:'https://github.com/mandiant/capa',gh:'https://github.com/mandiant/capa',
+     desc:{es:'Analiza un binario y lista sus capacidades y técnicas MITRE ATT&CK automáticamente.',en:'Analyzes a binary and automatically lists its capabilities and MITRE ATT&CK techniques.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install flare-capa'},
+  ]},
+  {id:'redes',icon:'📡',
+   name:{es:'Redes & Infraestructura',en:'Network & Infrastructure'},
+   desc:{es:'Escaneo de hosts, captura de tráfico y análisis de protocolos de red en campo.',en:'Host scanning, traffic capture and network protocol analysis in the field.'},
+   color:'#eab308',tools:[
+    {name:'Nmap',url:'https://nmap.org',gh:'https://github.com/nmap/nmap',
+     desc:{es:'Descubre hosts, puertos, servicios y versiones. Scripts NSE para detección avanzada.',en:'Discovers hosts, ports, services and versions. NSE scripts for advanced detection.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install nmap'},
+    {name:'Masscan',url:'https://github.com/robertdavidgraham/masscan',gh:'https://github.com/robertdavidgraham/masscan',
+     desc:{es:'Escanea rangos enormes de IPs a velocidad máxima. Ideal para reconocimiento inicial masivo.',en:'Scans massive IP ranges at maximum speed. Ideal for large-scale initial reconnaissance.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'apt install masscan'},
+    {name:'Wireshark',url:'https://www.wireshark.org',
+     desc:{es:'Captura y analiza tráfico de red. Filtra por protocolo, sigue streams TCP y exporta objetos HTTP.',en:'Captures and analyzes network traffic. Filters by protocol, follows TCP streams and exports HTTP objects.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:'apt install wireshark'},
+    {name:'Netcat',url:'https://nmap.org/ncat',
+     desc:{es:'Conexiones TCP/UDP raw, escucha de puertos, transferencia de ficheros y shells reversas. El clásico.',en:'Raw TCP/UDP connections, port listening, file transfer and reverse shells. The classic.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install netcat'},
+    {name:'tcpdump',url:'https://www.tcpdump.org',
+     desc:{es:'Captura tráfico desde CLI. Ligero y presente en cualquier Linux. Perfecto para capturas remotas.',en:'Captures traffic from CLI. Lightweight and available on any Linux. Perfect for remote captures.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'apt install tcpdump'},
+    {name:'Netdiscover',url:'https://github.com/netdiscover-scanner/netdiscover',gh:'https://github.com/netdiscover-scanner/netdiscover',
+     desc:{es:'Descubrimiento pasivo y activo de hosts en redes locales por ARP. Muy rápido para mapear una LAN.',en:'Passive and active host discovery on local networks via ARP. Very fast for LAN mapping.'},
+     level:'basico',type:'cli',price:'free',os:'lin',install:'apt install netdiscover'},
+    {name:'arp-scan',url:'https://github.com/royhills/arp-scan',gh:'https://github.com/royhills/arp-scan',
+     desc:{es:'Escaneo de red local por ARP. Muy rápido para descubrir todos los hosts activos en la subred.',en:'Local network scanning via ARP. Very fast for discovering all active hosts in a subnet.'},
+     level:'basico',type:'cli',price:'free',os:'lin',install:'apt install arp-scan'},
+    {name:'Scapy',url:'https://scapy.net',gh:'https://github.com/secdev/scapy',
+     desc:{es:'Crea y manipula paquetes de red en Python. Para pruebas de protocolos, fuzzing y análisis custom.',en:'Create and manipulate network packets in Python. For protocol testing, fuzzing and custom analysis.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install scapy'},
+  ]},
+  {id:'vulnmgmt',icon:'🎯',
+   name:{es:'Vuln Management',en:'Vuln Management'},
+   desc:{es:'Escaneo, identificación, gestión y priorización de vulnerabilidades.',en:'Vulnerability scanning, identification, management and prioritization.'},
+   color:'#f59e0b',tools:[
+    {name:'Nessus',url:'https://www.tenable.com/products/nessus',
+     desc:{es:'El escáner de vulnerabilidades de referencia. +170.000 plugins, reportes detallados y CVE mapping.',en:'The reference vulnerability scanner. 170,000+ plugins, detailed reports and CVE mapping.'},
+     level:'medio',type:'gui',price:'freemium',os:'multi',install:null},
+    {name:'OpenVAS',url:'https://www.openvas.org',gh:'https://github.com/greenbone/openvas-scanner',
+     desc:{es:'Escáner de vulnerabilidades open-source. Alternativa gratuita y sólida a Nessus.',en:'Open-source vulnerability scanner. Free and solid alternative to Nessus.'},
+     level:'medio',type:'gui',price:'free',os:'lin',install:'apt install openvas'},
+    {name:'Nuclei',url:'https://github.com/projectdiscovery/nuclei',gh:'https://github.com/projectdiscovery/nuclei',
+     desc:{es:'Escaneo masivo basado en templates YAML. Miles de comprobaciones de vulnerabilidades actualizadas.',en:'Mass scanning based on YAML templates. Thousands of continuously updated vulnerability checks.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest'},
+    {name:'Searchsploit',url:'https://www.exploit-db.com/searchsploit',
+     desc:{es:'Busca exploits en la base de datos de Exploit-DB de forma offline desde CLI. Imprescindible con un CVE.',en:'Search the Exploit-DB database offline from CLI. Essential when you have a CVE in hand.'},
+     level:'basico',type:'cli',price:'free',os:'lin',install:'apt install exploitdb'},
+    {name:'Exploit-DB',url:'https://www.exploit-db.com',
+     desc:{es:'Base de datos pública de exploits y shellcodes mantenida por Offensive Security. Referencia para CVEs.',en:'Public exploit and shellcode database maintained by Offensive Security. Reference for CVEs.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'NVD',url:'https://nvd.nist.gov',
+     desc:{es:'Base de datos oficial de vulnerabilidades del NIST. Referencia para CVEs, CVSS scores y parches.',en:'NIST\'s official vulnerability database. Reference for CVEs, CVSS scores and patches.'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+    {name:'Vulners',url:'https://vulners.com',
+     desc:{es:'Motor de búsqueda de vulnerabilidades con contexto: exploits públicos, advisories y puntuación de riesgo.',en:'Vulnerability search engine with context: public exploits, advisories and risk scoring.'},
+     level:'basico',type:'web',price:'freemium',os:'webos',install:null},
+    {name:'Trivy',url:'https://trivy.dev',gh:'https://github.com/aquasecurity/trivy',
+     desc:{es:'Escanea imágenes Docker, repos y ficheros IaC buscando vulnerabilidades y secretos expuestos.',en:'Scans Docker images, repos and IaC files for vulnerabilities and exposed secrets.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install trivy'},
+    {name:'DefectDojo',url:'https://www.defectdojo.org',gh:'https://github.com/DefectDojo/django-DefectDojo',
+     desc:{es:'Gestión de hallazgos de seguridad open-source. Importa resultados de Nessus, Burp, Nuclei y más.',en:'Open-source security findings management. Imports results from Nessus, Burp, Nuclei and more.'},
+     level:'medio',type:'web',price:'free',os:'lin',install:null},
+  ]},
+  {id:'crypto',icon:'🔐',
+   name:{es:'Cripto & Passwords',en:'Crypto & Passwords'},
+   desc:{es:'Cracking de hashes, auditoría de contraseñas y fuerza bruta contra servicios de autenticación.',en:'Hash cracking, password auditing and brute-force against authentication services.'},
+   color:'#f43f5e',tools:[
+    {name:'Hashcat',url:'https://hashcat.net',gh:'https://github.com/hashcat/hashcat',
+     desc:{es:'Cracking de hashes por GPU. El más rápido: NTLM, SHA, bcrypt, WPA2 y +300 tipos más.',en:'GPU-based hash cracking. The fastest: NTLM, SHA, bcrypt, WPA2 and 300+ more types.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install hashcat'},
+    {name:'John the Ripper',url:'https://www.openwall.com/john',gh:'https://github.com/openwall/john',
+     desc:{es:'Cracker clásico multiplataforma. Detecta el tipo de hash automáticamente y ataca con wordlist.',en:'Classic cross-platform cracker. Automatically detects hash type and attacks with wordlist or bruteforce.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install john'},
+    {name:'Hydra',url:'https://github.com/vanhauser-thc/thc-hydra',gh:'https://github.com/vanhauser-thc/thc-hydra',
+     desc:{es:'Fuerza bruta online contra servicios de login: SSH, FTP, HTTP, RDP, SMB, SMTP y +50 protocolos.',en:'Online brute-force against login services: SSH, FTP, HTTP, RDP, SMB, SMTP and 50+ protocols.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install hydra'},
+    {name:'Patator',url:'https://github.com/lanjelot/patator',gh:'https://github.com/lanjelot/patator',
+     desc:{es:'Fuerza bruta modular y flexible. Más control granular que Hydra para escenarios complejos.',en:'Modular and flexible brute-forcing. More granular control than Hydra for complex scenarios.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install patator'},
+    {name:'CeWL',url:'https://github.com/digininja/CeWL',gh:'https://github.com/digininja/CeWL',
+     desc:{es:'Genera wordlists scrapeando una web objetivo. Útil cuando conoces el contexto del objetivo.',en:'Generates wordlists by scraping a target website. Useful when you know the target\'s context.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'gem install cewl'},
+    {name:'SecLists',url:'https://github.com/danielmiessler/SecLists',gh:'https://github.com/danielmiessler/SecLists',
+     desc:{es:'La colección de wordlists más completa: contraseñas, usuarios, directorios, payloads y fuzzing.',en:'The most complete wordlist collection: passwords, usernames, directories, payloads and fuzzing.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install seclists'},
+    {name:'Name-That-Hash',url:'https://github.com/HashPals/Name-That-Hash',gh:'https://github.com/HashPals/Name-That-Hash',
+     desc:{es:'Identifica el tipo de hash al instante con alta precisión. Primer paso antes de lanzar Hashcat.',en:'Instantly identifies hash types with high accuracy. First step before running Hashcat or John.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install name-that-hash'},
+    {name:'Haiti',url:'https://github.com/noraj/haiti',gh:'https://github.com/noraj/haiti',
+     desc:{es:'Identificador de hashes alternativo. Más tipología soportada y con referencias a Hashcat/John.',en:'Alternative hash identifier. More hash types supported with references to Hashcat/John modes.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'gem install haiti-hash'},
+  ]},
+  {id:'cloud',icon:'☁️',
+   name:{es:'Cloud Security',en:'Cloud Security'},
+   desc:{es:'Enumeración, auditoría y explotación de entornos AWS, GCP, Azure y contenedores.',en:'Enumeration, auditing and exploitation of AWS, GCP, Azure and container environments.'},
+   color:'#06b6d4',tools:[
+    {name:'ScoutSuite',url:'https://github.com/nccgroup/ScoutSuite',gh:'https://github.com/nccgroup/ScoutSuite',
+     desc:{es:'Audita tu entorno cloud (AWS/GCP/Azure) y genera un reporte visual de misconfigs y riesgos.',en:'Audits your cloud environment (AWS/GCP/Azure) and generates a visual report of misconfigs and risks.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install scoutsuite'},
+    {name:'Pacu',url:'https://github.com/RhinoSecurityLabs/pacu',gh:'https://github.com/RhinoSecurityLabs/pacu',
+     desc:{es:'Framework de explotación para AWS: enumera permisos IAM, escala privilegios y persiste el acceso.',en:'AWS exploitation framework: enumerates IAM permissions, escalates privileges and persists access.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install pacu'},
+    {name:'Prowler',url:'https://www.prowler.pro',gh:'https://github.com/prowler-cloud/prowler',
+     desc:{es:'Ejecuta +400 checks de seguridad en AWS/GCP/Azure basados en CIS Benchmarks.',en:'Runs 400+ security checks on AWS/GCP/Azure based on CIS Benchmarks and best practices.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install prowler'},
+    {name:'CloudFox',url:'https://github.com/BishopFox/cloudfox',gh:'https://github.com/BishopFox/cloudfox',
+     desc:{es:'Busca attack paths en AWS y Azure: secretos expuestos, endpoints y permisos explotables.',en:'Finds attack paths in AWS and Azure: exposed secrets, endpoints and exploitable permissions.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'go install github.com/BishopFox/cloudfox@latest'},
+    {name:'Trufflehog',url:'https://github.com/trufflesecurity/trufflehog',gh:'https://github.com/trufflesecurity/trufflehog',
+     desc:{es:'Busca secretos (API keys, tokens) en repos Git, S3, Jira y más de 700 detectores.',en:'Finds secrets (API keys, tokens) in Git repos, S3, Jira and 700+ detectors.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install trufflehog'},
+    {name:'Gitleaks',url:'https://github.com/gitleaks/gitleaks',gh:'https://github.com/gitleaks/gitleaks',
+     desc:{es:'Detecta secretos y credenciales filtradas en repositorios Git históricos o en tiempo real.',en:'Detects leaked secrets and credentials in Git repositories historically or in real time.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'go install github.com/gitleaks/gitleaks/v8@latest'},
+    {name:'kube-bench',url:'https://github.com/aquasecurity/kube-bench',gh:'https://github.com/aquasecurity/kube-bench',
+     desc:{es:'Verifica si tu clúster Kubernetes cumple los controles de seguridad del CIS Benchmark.',en:'Checks whether your Kubernetes cluster meets CIS Benchmark security controls.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'apt install kube-bench'},
+    {name:'Trivy',url:'https://trivy.dev',gh:'https://github.com/aquasecurity/trivy',
+     desc:{es:'Escanea imágenes Docker, repos y ficheros IaC buscando vulnerabilidades y secretos expuestos.',en:'Scans Docker images, repos and IaC files for vulnerabilities and exposed secrets.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'apt install trivy'},
+    {name:'Enumerate-IAM',url:'https://github.com/andresriancho/enumerate-iam',gh:'https://github.com/andresriancho/enumerate-iam',
+     desc:{es:'Enumera permisos IAM de AWS con unas credenciales dadas. Imprescindible al comprometer una cuenta.',en:'Enumerates AWS IAM permissions with given credentials. Essential when compromising an account.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install enumerate-iam'},
+  ]},
+  {id:'mobile',icon:'📱',
+   name:{es:'Mobile Security',en:'Mobile Security'},
+   desc:{es:'Análisis estático y dinámico de apps Android e iOS, reversing y bypass de protecciones.',en:'Static and dynamic analysis of Android and iOS apps, reversing and protection bypass.'},
+   color:'#10b981',tools:[
+    {name:'MobSF',url:'https://mobsf.github.io/Mobile-Security-Framework-MobSF',gh:'https://github.com/MobSF/Mobile-Security-Framework-MobSF',
+     desc:{es:'Análisis automático de APKs e IPAs: permisos, código, API keys y tráfico. Interfaz web completa.',en:'Automatic APK and IPA analysis: permissions, code, API keys and traffic. Complete web interface.'},
+     level:'medio',type:'web',price:'free',os:'multi',install:'pip install mobsf'},
+    {name:'jadx',url:'https://github.com/skylot/jadx',gh:'https://github.com/skylot/jadx',
+     desc:{es:'Descompila APKs a Java/Kotlin legible. Con su GUI navegas el código como si fuera un IDE.',en:'Decompiles APKs to readable Java/Kotlin. Its GUI lets you navigate code like an IDE.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:null},
+    {name:'apktool',url:'https://apktool.org',gh:'https://github.com/iBotPeaches/Apktool',
+     desc:{es:'Desensambla APKs a smali, modifica recursos y recompila. Esencial para parchear o analizar apps.',en:'Disassembles APKs to smali, modifies resources and recompiles. Essential for patching or analyzing apps.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'apt install apktool'},
+    {name:'Frida',url:'https://frida.re',gh:'https://github.com/frida/frida',
+     desc:{es:'Inyecta JavaScript en apps Android/iOS en runtime. Hookea funciones y bypassea protecciones.',en:'Injects JavaScript into Android/iOS apps at runtime. Hooks functions and bypasses protections.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install frida-tools'},
+    {name:'objection',url:'https://github.com/sensepost/objection',gh:'https://github.com/sensepost/objection',
+     desc:{es:'Exploración de apps móviles en runtime con Frida. Bypassea SSL pinning y root detection fácilmente.',en:'Runtime mobile app exploration using Frida. Easily bypasses SSL pinning and root detection.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install objection'},
+    {name:'APKLeaks',url:'https://github.com/dwisiswant0/apkleaks',gh:'https://github.com/dwisiswant0/apkleaks',
+     desc:{es:'Extrae automáticamente URLs, endpoints y secretos embebidos en un APK.',en:'Automatically extracts URLs, endpoints and secrets embedded in an APK.'},
+     level:'basico',type:'cli',price:'free',os:'multi',install:'pip install apkleaks'},
+    {name:'Drozer',url:'https://github.com/WithSecureLabs/drozer',gh:'https://github.com/WithSecureLabs/drozer',
+     desc:{es:'Interactúa con componentes Android expuestos: activities, content providers, broadcast receivers.',en:'Interacts with exposed Android components: activities, content providers, broadcast receivers.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install drozer'},
+    {name:'apk-mitm',url:'https://github.com/shroudedcode/apk-mitm',gh:'https://github.com/shroudedcode/apk-mitm',
+     desc:{es:'Parchea APKs automáticamente para interceptar tráfico HTTPS sin necesidad de root.',en:'Automatically patches APKs to intercept HTTPS traffic without needing root.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'npm install -g apk-mitm'},
+    {name:'Frida CodeShare',url:'https://codeshare.frida.re',
+     desc:{es:'Repositorio de scripts Frida listos para usar: bypass de SSL pinning, root detection, autenticación...',en:'Repository of ready-to-use Frida scripts: SSL pinning bypass, root detection, authentication...'},
+     level:'basico',type:'web',price:'free',os:'webos',install:null},
+  ]},
+  {id:'reversing',icon:'⚙️',
+   name:{es:'Reversing & Exploiting',en:'Reversing & Exploiting'},
+   desc:{es:'Ingeniería inversa, depuración dinámica, análisis de malware y desarrollo de exploits.',en:'Reverse engineering, dynamic debugging, malware analysis and exploit development.'},
+   color:'#8b5cf6',tools:[
+    {name:'Ghidra',url:'https://ghidra-sre.org',gh:'https://github.com/NationalSecurityAgency/ghidra',
+     desc:{es:'Desensamblador y descompilador de la NSA. Potente, gratuito y con soporte para múltiples arquitecturas.',en:'NSA\'s disassembler and decompiler. Powerful, free and with support for multiple architectures.'},
+     level:'avanzado',type:'gui',price:'free',os:'multi',install:null},
+    {name:'IDA Free',url:'https://hex-rays.com/ida-free',
+     desc:{es:'Versión gratuita del desensamblador más usado en la industria. Muy funcional para binarios x86/x64.',en:'Free version of the most used disassembler in the industry. Very functional for x86/x64 binaries.'},
+     level:'avanzado',type:'gui',price:'free',os:'multi',install:null},
+    {name:'Radare2',url:'https://rada.re/n',gh:'https://github.com/radareorg/radare2',
+     desc:{es:'Framework de reversing completo en CLI. La base de Cutter, con análisis, depuración y scripting.',en:'Complete reversing framework in CLI. The foundation of Cutter, with analysis, debugging and scripting.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'apt install radare2'},
+    {name:'Cutter',url:'https://cutter.re',gh:'https://github.com/rizinorg/cutter',
+     desc:{es:'GUI para Rizin/Radare2 con descompilador integrado. Open-source, multiplataforma y accesible.',en:'GUI for Rizin/Radare2 with integrated decompiler. Open-source, cross-platform and accessible.'},
+     level:'medio',type:'gui',price:'free',os:'multi',install:null},
+    {name:'x64dbg',url:'https://x64dbg.com',gh:'https://github.com/x64dbg/x64dbg',
+     desc:{es:'Debugger open-source para Windows x64/x32. Imprescindible para análisis dinámico de PE y exploiting.',en:'Open-source debugger for Windows x64/x32. Essential for dynamic PE analysis and exploiting.'},
+     level:'medio',type:'gui',price:'free',os:'win',install:null},
+    {name:'pwndbg',url:'https://github.com/pwndbg/pwndbg',gh:'https://github.com/pwndbg/pwndbg',
+     desc:{es:'Plugin GDB con visualización de registros, stack, heap y gadgets. Exploiting en Linux mucho más cómodo.',en:'GDB plugin with registers, stack, heap and gadget visualization. Makes Linux exploiting much more comfortable.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:'pip install pwndbg'},
+    {name:'GEF',url:'https://github.com/hugsy/gef',gh:'https://github.com/hugsy/gef',
+     desc:{es:'Alternativa a pwndbg para GDB. Comandos para heap, rop y pattern. Muy usada en CTFs.',en:'Alternative to pwndbg for GDB. Commands for heap, rop and pattern analysis. Widely used in CTFs.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:'pip install gef'},
+    {name:'pwntools',url:'https://pwntools.com',gh:'https://github.com/Gallopsled/pwntools',
+     desc:{es:'Librería Python para escribir exploits: procesos, sockets, packing, ROP y shellcode.',en:'Python library for writing exploits: processes, sockets, packing, ROP and shellcode.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:'pip install pwntools'},
+    {name:'ROPgadget',url:'https://github.com/JonathanSalwan/ROPgadget',gh:'https://github.com/JonathanSalwan/ROPgadget',
+     desc:{es:'Busca gadgets ROP en binarios para construir cadenas de explotación en múltiples arquitecturas.',en:'Finds ROP gadgets in binaries to build exploitation chains across multiple architectures.'},
+     level:'avanzado',type:'cli',price:'free',os:'multi',install:'pip install ROPGadget'},
+    {name:'checksec',url:'https://github.com/slimm609/checksec',gh:'https://github.com/slimm609/checksec',
+     desc:{es:'Comprueba protecciones de un binario: NX, PIE, canary, RELRO, ASLR. Primer paso antes de explotar.',en:'Checks binary protections: NX, PIE, canary, RELRO, ASLR. First step before exploiting.'},
+     level:'basico',type:'cli',price:'free',os:'lin',install:'apt install checksec'},
+    {name:'Binwalk',url:'https://github.com/ReFirmLabs/binwalk',gh:'https://github.com/ReFirmLabs/binwalk',
+     desc:{es:'Analiza y extrae contenido de firmware: sistemas de ficheros, ejecutables y comprimidos embebidos.',en:'Analyzes and extracts firmware content: filesystems, executables and embedded compressed files.'},
+     level:'medio',type:'cli',price:'free',os:'multi',install:'pip install binwalk'},
+  ]},
+  {id:'phishing',icon:'📧',
+   name:{es:'Phishing & Social Eng.',en:'Phishing & Social Eng.'},
+   desc:{es:'Infraestructura para campañas de phishing, captura de credenciales y bypass de 2FA.',en:'Infrastructure for phishing campaigns, credential capture and 2FA bypass.'},
+   color:'#ec4899',tools:[
+    {name:'GoPhish',url:'https://getgophish.com',gh:'https://github.com/gophish/gophish',
+     desc:{es:'Plataforma completa para campañas de phishing: plantillas, landing pages y tracking de aperturas y clics.',en:'Complete phishing campaign platform: templates, landing pages and open/click tracking.'},
+     level:'basico',type:'web',price:'free',os:'multi',install:null},
+    {name:'Evilginx',url:'https://github.com/kgretzky/evilginx2',gh:'https://github.com/kgretzky/evilginx2',
+     desc:{es:'Proxy MitM que captura credenciales y cookies de sesión activas. Bypasea 2FA de forma transparente.',en:'MitM proxy that captures credentials and active session cookies. Transparently bypasses 2FA.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:null},
+    {name:'Modlishka',url:'https://github.com/drk1wi/Modlishka',gh:'https://github.com/drk1wi/Modlishka',
+     desc:{es:'Reverse proxy de phishing que captura credenciales y tokens 2FA sin que el usuario lo note.',en:'Phishing reverse proxy that captures credentials and 2FA tokens without the user noticing.'},
+     level:'avanzado',type:'cli',price:'free',os:'lin',install:null},
+    {name:'SET',url:'https://github.com/trustedsec/social-engineer-toolkit',gh:'https://github.com/trustedsec/social-engineer-toolkit',
+     desc:{es:'Social Engineer Toolkit de TrustedSec. Clonado de webs, phishing por email y múltiples vectores.',en:'TrustedSec\'s Social Engineer Toolkit. Website cloning, email phishing and multiple attack vectors.'},
+     level:'medio',type:'cli',price:'free',os:'lin',install:'pip install set'},
+    {name:'Zphisher',url:'https://github.com/htr-tech/zphisher',gh:'https://github.com/htr-tech/zphisher',
+     desc:{es:'Phishing rápido con +30 plantillas de páginas populares. Ideal para aprendizaje y pruebas rápidas.',en:'Fast phishing with 30+ popular page templates. Ideal for learning and quick testing.'},
+     level:'basico',type:'cli',price:'free',os:'lin',install:null},
+    {name:'EvilnoVNC',url:'https://github.com/JoelGMSec/EvilnoVNC',gh:'https://github.com/JoelGMSec/EvilnoVNC',
+     desc:{es:'Phishing avanzado con sesión VNC real. El usuario navega en un navegador real controlado por el atacante.',en:'Advanced phishing with a real VNC session. The user browses in a real browser controlled by the attacker.'},
+     level:'avanzado',type:'web',price:'free',os:'lin',install:null},
+  ]},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+function saveFavs(){localStorage.setItem(FAVS_KEY,JSON.stringify(favs));updateFavUI();}
+function isFav(n){return favs.includes(n);}
+function toggleFav(n){
+  favs=isFav(n)?favs.filter(f=>f!==n):[...favs,n];
+  saveFavs();
+  if(favView)renderFavView();
+  else if(currentCat)filterTools();
+}
+function updateFavUI(){
+  document.getElementById('favCount').textContent=favs.length;
+  const btn=document.getElementById('favToggleBtn');
+  const ni=document.getElementById('nav-favs');
+  if(favView){btn.classList.add('active');ni.classList.add('active');}
+  else{btn.classList.remove('active');ni.classList.remove('active');}
+}
+
+// ── LANGUAGE ──────────────────────────────────────────────────────────────────
+function setLang(l){
+  lang=l;
+  document.getElementById('btnES').classList.toggle('active',l==='es');
+  document.getElementById('btnEN').classList.toggle('active',l==='en');
+  // Update static UI strings
+  document.getElementById('searchLabel').textContent=t().search;
+  document.getElementById('gsInput').placeholder=t().searchPlaceholder;
+  document.getElementById('labelGeneral').textContent=t().general;
+  document.getElementById('labelOverview').textContent=t().overview;
+  document.getElementById('labelFavs').textContent=t().favorites;
+  document.getElementById('labelCategories').textContent=t().categories;
+  document.getElementById('favBtnLabel').textContent=t().favorites;
+  // Rebuild sidebar category names
+  buildSidebar();
+  // Update total badge
+  const total=cats.reduce((a,c)=>a+c.tools.length,0);
+  document.getElementById('totalBadge').innerHTML=`<strong>${cats.length}</strong> ${t().categoriesCount} · <strong>${total}</strong> ${t().toolsCount}`;
+  // Update sort select
+  buildSortSelect();
+  // Re-render current view
+  if(favView)renderFavView();
+  else if(currentCat)showCategory(currentCat.id);
+  else showHome();
+}
+
+function buildSortSelect(){
+  const s=document.getElementById('sortSelect');
+  const val=s.value;
+  s.innerHTML=`
+    <option value="default">${t().sortDefault}</option>
+    <option value="az">${t().sortAZ}</option>
+    <option value="za">${t().sortZA}</option>
+    <option value="level-asc">${t().sortLvlAsc}</option>
+    <option value="level-desc">${t().sortLvlDesc}</option>
+    <option value="price">${t().sortPrice}</option>`;
+  s.value=val||'default';
+}
+
+// ── SORT ──────────────────────────────────────────────────────────────────────
+function sortList(tools){
+  const s=document.getElementById('sortSelect').value;
+  const arr=[...tools];
+  if(s==='az')arr.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(s==='za')arr.sort((a,b)=>b.name.localeCompare(a.name));
+  else if(s==='level-asc')arr.sort((a,b)=>levelOrder[a.level]-levelOrder[b.level]);
+  else if(s==='level-desc')arr.sort((a,b)=>levelOrder[b.level]-levelOrder[a.level]);
+  else if(s==='price')arr.sort((a,b)=>priceOrder[a.price]-priceOrder[b.price]);
+  return arr;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init(){
+  buildSortSelect();
+  buildSidebar();
+  updateFavUI();
+  const total=cats.reduce((a,c)=>a+c.tools.length,0);
+  document.getElementById('totalBadge').innerHTML=`<strong>${cats.length}</strong> ${t().categoriesCount} · <strong>${total}</strong> ${t().toolsCount}`;
+  showHome();
+  document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch();}
+    if(e.key==='Escape')closeSearch();
+  });
+}
+
+function buildSidebar(){
+  document.getElementById('sidebarCats').innerHTML=cats.map(c=>`
+    <div class="nav-item${currentCat&&currentCat.id===c.id?' active':''}" id="nav-${c.id}" onclick="showCategory('${c.id}')">
+      <span class="ni-icon">${c.icon}</span>
+      <span class="ni-label">${c.name[lang]}</span>
+      <span class="ni-count">${c.tools.length}</span>
+    </div>`).join('');
+}
+
+function setActive(id){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+id);
+  if(el)el.classList.add('active');
+}
+
+// ── VIEWS ─────────────────────────────────────────────────────────────────────
+function showHome(){
+  currentCat=null;favView=false;
+  setActive('home');updateFavUI();
+  document.getElementById('topbarTitle').innerHTML=`${t().overview} <span>${t().allCategories}</span>`;
+  document.getElementById('filterBar').style.display='none';
+  document.getElementById('sortSelect').style.display='none';
+  document.getElementById('mainContent').innerHTML=`
+    <div class="home-header"><h2>${t().homeTitle}</h2><p>${t().homeSubtitle}</p></div>
+    <div class="home-grid">${cats.map(c=>`
+      <div class="cat-tile" style="--cc:${c.color}" onclick="showCategory('${c.id}')">
+        <div class="ct-icon">${c.icon}</div>
+        <div class="ct-name">${c.name[lang]}</div>
+        <div class="ct-desc">${c.desc[lang]}</div>
+        <div class="ct-foot"><span class="ct-count">${c.tools.length} ${t().tools}</span><span class="ct-arrow">→</span></div>
+      </div>`).join('')}</div>`;
+}
+
+function showCategory(id){
+  currentCat=cats.find(c=>c.id===id);
+  favView=false;activeFilter='all';
+  setActive(id);updateFavUI();
+  document.getElementById('topbarTitle').innerHTML=`${currentCat.icon} ${currentCat.name[lang]} <span>${currentCat.desc[lang]}</span>`;
+  document.getElementById('sortSelect').style.display='';
+  renderFilters();filterTools();
+}
+
+function renderFilters(){
+  const fb=document.getElementById('filterBar');
+  fb.style.display='flex';
+  const T=t();
+  const fs=[
+    {k:'all',l:T.filterAll},{k:'basico',l:T.filterBasico},{k:'medio',l:T.filterMedio},{k:'avanzado',l:T.filterAvanzado},
+    {k:'free',l:T.filterWeb.replace('Web','Free')},{k:'freemium',l:'Freemium'},
+    {k:'web',l:T.filterWeb},{k:'cli',l:T.filterCli},{k:'gui',l:T.filterGui},
+    {k:'win',l:T.filterWin},{k:'lin',l:T.filterLin},{k:'multi',l:T.filterMulti},{k:'webos',l:T.filterOnline}
+  ];
+  // Fix free label
+  fs[4].l='Free';
+  fb.innerHTML=`<span class="filter-label">${T.filterLabel}</span>`+fs.map(f=>`<button class="fbtn${activeFilter===f.k?' active':''}" onclick="setFilter('${f.k}')">${f.l}</button>`).join('');
+}
+
+function setFilter(f){activeFilter=f;renderFilters();filterTools();}
+
+function filterTools(){
+  if(!currentCat)return;
+  let tools=currentCat.tools;
+  if(activeFilter!=='all')tools=tools.filter(t=>t.level===activeFilter||t.type===activeFilter||t.price===activeFilter||t.os===activeFilter);
+  tools=sortList(tools);
+  const mc=document.getElementById('mainContent');
+  if(!tools.length){mc.innerHTML=`<div class="empty-state"><div class="es-icon">🔍</div><p>${t().noResults}</p></div>`;return;}
+  mc.innerHTML=`<div class="grid-header"><h3>${currentCat.name[lang]}</h3><span class="gh-count">${tools.length} ${tools.length===1?t().tool:t().tools}</span></div><div class="tools-grid">${tools.map(tool=>cardHTML(tool,false)).join('')}</div>`;
+}
+
+function toggleFavView(){
+  favView=!favView;
+  if(favView){
+    currentCat=null;setActive('favs');
+    document.getElementById('topbarTitle').innerHTML=`★ ${t().favoritesTitle} <span>${t().favoritesSubtitle}</span>`;
+    document.getElementById('filterBar').style.display='none';
+    document.getElementById('sortSelect').style.display='none';
+    renderFavView();
+  }else showHome();
+  updateFavUI();
+}
+
+function renderFavView(){
+  const all=[];
+  cats.forEach(c=>c.tools.forEach(tool=>{if(isFav(tool.name))all.push({...tool,_cat:c});}));
+  const mc=document.getElementById('mainContent');
+  mc.innerHTML=all.length
+    ?`<div class="grid-header"><h3>${t().favoritesTitle}</h3><span class="gh-count">${all.length} ${all.length===1?t().saved:t().savedP}</span></div><div class="tools-grid">${all.map(tool=>cardHTML(tool,true)).join('')}</div>`
+    :`<div class="empty-state"><div class="es-icon">★</div><p>${t().noFavs.replace('\n','<br>')}</p></div>`;
+}
+
+// ── CARD ──────────────────────────────────────────────────────────────────────
+function cardHTML(tool,showCat){
+  const fav=isFav(tool.name);
+  let domain='';try{domain=new URL(tool.url).hostname;}catch(e){}
+  const favicon=domain?`<img class="tc-favicon" src="https://www.google.com/s2/favicons?domain=${domain}&sz=32" onerror="this.style.display='none'" alt="">`:'';
+  const gh=tool.gh?`<a class="tc-link gh" href="${tool.gh}" target="_blank" rel="noopener">${t().github}</a>`:'';
+  const cat=showCat&&tool._cat?`<span class="tag tag-cat">${tool._cat.icon} ${tool._cat.name[lang]}</span>`:'';
+  const install=tool.install?`<div class="tc-install"><span class="tc-cmd" title="${tool.install}">${tool.install}</span><button class="tc-copy" onclick="copyCmd(this,\`${tool.install.replace(/`/g,'\\`')}\`)">${t().copy}</button></div>`:'';
+  const ne=n=>n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const T=t();
+  const lvlMap={basico:T.tagBasico,medio:T.tagMedio,avanzado:T.tagAvanzado};
+  const priceMap={free:T.tagFree,freemium:T.tagFreemium,pro:T.tagPro};
+  const osMap={win:T.osWin,lin:T.osLin,mac:T.osMac,multi:T.osMulti,webos:T.osWeb};
+  return `<div class="tc">
+    <button class="tc-fav${fav?' on':''}" onclick="toggleFav('${ne(tool.name)}')">★</button>
+    <div class="tc-top">${favicon}<div class="tc-meta">
+      <div class="tc-name">${tool.name}</div>
+      <div class="tc-links"><a class="tc-link web" href="${tool.url}" target="_blank" rel="noopener">↗ ${T.web}</a>${gh}</div>
+    </div></div>
+    <div class="tc-desc">${tool.desc[lang]}</div>
+    <div class="tc-tags">
+      <span class="tag tag-${tool.level}">${lvlMap[tool.level]||tool.level}</span>
+      <span class="tag tag-${tool.type}">${tool.type.toUpperCase()}</span>
+      <span class="tag tag-${tool.price}">${priceMap[tool.price]||tool.price}</span>
+      <span class="tag tag-${tool.os}">${osMap[tool.os]||tool.os}</span>
+      ${cat}
+    </div>${install}
+  </div>`;
+}
+
+function copyCmd(btn,cmd){
+  navigator.clipboard.writeText(cmd).then(()=>{
+    btn.textContent=t().copied;btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent=t().copy;btn.classList.remove('ok');},1800);
+  });
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+function openSearch(){
+  document.getElementById('gsOverlay').classList.add('open');
+  document.getElementById('gsResults').innerHTML=`<div class="gs-hint">${t().searchHint}</div>`;
+  setTimeout(()=>document.getElementById('gsInput').focus(),50);
+}
+function closeSearch(){
+  document.getElementById('gsOverlay').classList.remove('open');
+  document.getElementById('gsInput').value='';
+  document.getElementById('gsResults').innerHTML=`<div class="gs-hint">${t().searchHint}</div>`;
+}
+function closeGS(e){if(e.target===document.getElementById('gsOverlay'))closeSearch();}
+
+function runGS(){
+  const q=document.getElementById('gsInput').value.toLowerCase().trim();
+  const res=document.getElementById('gsResults');
+  if(!q){res.innerHTML=`<div class="gs-hint">${t().searchHint}</div>`;return;}
+  let results=[];
+  cats.forEach(c=>c.tools.forEach(tool=>{
+    if(tool.name.toLowerCase().includes(q)||tool.desc[lang].toLowerCase().includes(q))results.push({...tool,_cat:c});
+  }));
+  if(!results.length){res.innerHTML=`<div class="gs-hint">${t().noResults.split(' con')[0]}</div>`;return;}
+  res.innerHTML=results.slice(0,10).map(tool=>{
+    let domain='';try{domain=new URL(tool.url).hostname;}catch(e){}
+    const fv=domain?`<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=32" width="16" height="16" style="border-radius:3px;flex-shrink:0" onerror="this.style.display='none'" alt="">`:'';
+    return `<div class="gs-result" onclick="showCategory('${tool._cat.id}');closeSearch()">
+      ${fv}<span class="gs-result-name">${tool.name}</span>
+      <span class="gs-result-cat">${tool._cat.icon} ${tool._cat.name[lang]}</span>
+    </div>`;
+  }).join('')+(results.length>10?`<div class="gs-hint">+${results.length-10} ${t().moreResults}</div>`:'');
+}
+
+init();
+</script>
+</body>
+</html>
